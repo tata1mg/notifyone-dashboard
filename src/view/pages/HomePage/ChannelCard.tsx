@@ -4,6 +4,7 @@ import {
   MessageFilled,
   MobileFilled,
   WechatFilled,
+  NumberOutlined,
 } from '@ant-design/icons';
 import React from 'react';
 import { ChannelType } from './HomePage';
@@ -22,6 +23,8 @@ const ChannelCard = ({ channel }: { channel: ChannelType }) => {
         return <MessageFilled style={{ fontSize: '18px' }} />;
       case 'Push':
         return <MobileFilled style={{ fontSize: '18px' }} />;
+      case 'Slack':
+        return <NumberOutlined style={{ fontSize: '18px' }} />;
       case 'Whatsapp':
         return <WechatFilled style={{ fontSize: '24px' }} />;
       default:

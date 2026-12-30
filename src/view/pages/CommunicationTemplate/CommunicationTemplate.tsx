@@ -14,6 +14,10 @@ import { Button, ButtonType } from '../../components/Button';
 import { COMMUNICATION_TYPE, MAX_INPUT_LIMIT } from 'src/common/constants';
 import { previewSmsEvent, updateSmsEvent } from 'src/store/actions/smsEvents';
 import {
+  previewSlackEvent,
+  updateSlackEvent,
+} from 'src/store/actions/slackEvents';
+import {
   previewPushNotificationEvent,
   updatePushNotificationEvent,
 } from 'src/store/actions/pushNotificationEvents';
@@ -67,6 +71,13 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
   const loadingSmsPreview = useSelector(
     (state: RootState) => state.smsEvents?.loadingPreview
   );
+  const loadingSlackPreview = useSelector(
+    (state: RootState) => state.slackEvents.loadingPreview
+  );
+  const slackPreview = useSelector(
+    (state: RootState) => state.slackEvents.slack_previews
+  );
+  const slackError = useSelector((state: RootState) => state.slackEvents.error);
   const loadingPushNotificationPreview = useSelector(
     (state: RootState) => state.pushNotificationEvents?.loadingPreview
   );
@@ -119,6 +130,13 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
       setPreview(smsPreview);
     }
     if (
+      eventDetails.event_type === COMMUNICATION_TYPE.Slack &&
+      eventDetails.event_text &&
+      slackPreview
+    ) {
+      setPreview(slackPreview);
+    }
+    if (
       eventDetails.event_type ===
         COMMUNICATION_TYPE.Transactional_Push_notification &&
       eventDetails.event_text &&
@@ -127,7 +145,7 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
       setPreviewHeader(pushNotificationPreview?.title);
       setPreview(pushNotificationPreview?.body);
     }
-  }, [emailPreview, smsPreview, pushNotificationPreview]);
+  }, [emailPreview, smsPreview, pushNotificationPreview, slackPreview]);
 
   useEffect(() => {
     // This use effect is which extracts the payload keys from the content or event_text,
@@ -154,7 +172,7 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
         ? allPayloadsFromEvent?.reduce((mergedPayload: any, payload: any) => {
             payload = payload.split('|')[0];
             const label = payload.replace(/[{{}}]/g, '');
-            const labels = label.split('.');
+            const labels = label.trim().split('.');
             const labelPayload = labels.reduceRight((obj: any, next: any) => {
               return { [next]: obj };
             }, '');
@@ -197,6 +215,11 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
     if (eventDetails.event_type === COMMUNICATION_TYPE.SMS) {
       redirect = '/sms';
       dispatch(updateSmsEvent(eventDetails, payloads, redirect, navigate));
+    }
+
+    if (eventDetails.event_type === COMMUNICATION_TYPE.Slack) {
+      redirect = '/slack';
+      dispatch(updateSlackEvent(eventDetails, payloads, redirect, navigate));
     }
 
     if (
@@ -298,6 +321,9 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
     if (eventDetails.event_type === COMMUNICATION_TYPE.SMS) {
       dispatch(previewSmsEvent(eventDetails, payloads));
     }
+    if (eventDetails.event_type === COMMUNICATION_TYPE.Slack) {
+      dispatch(previewSlackEvent(eventDetails, payloads));
+    }
     if (
       eventDetails.event_type ===
       COMMUNICATION_TYPE.Transactional_Push_notification
@@ -312,6 +338,10 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
     let redirect = '';
     if (eventDetails.event_type === COMMUNICATION_TYPE.SMS) {
       redirect = '/sms';
+    }
+
+    if (eventDetails.event_type === COMMUNICATION_TYPE.Slack) {
+      redirect = '/slack';
     }
 
     if (
@@ -358,6 +388,9 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
       case COMMUNICATION_TYPE.SMS:
         t = 'sms';
         break;
+      case COMMUNICATION_TYPE.Slack:
+        t = 'slack';
+        break;
       case COMMUNICATION_TYPE.Email:
         t = 'email';
         break;
@@ -397,6 +430,9 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
           >
             <Option value={COMMUNICATION_TYPE.SMS}>
               {COMMUNICATION_TYPE.SMS}
+            </Option>
+            <Option value={COMMUNICATION_TYPE.Slack}>
+              {COMMUNICATION_TYPE.Slack}
             </Option>
             <Option value={COMMUNICATION_TYPE.Whatsapp}>
               {COMMUNICATION_TYPE.Whatsapp}
@@ -697,18 +733,26 @@ const CommunicationTemplate: React.FC<CommunicationTemplateProps> = ({
       )}
       {loadingEmailPreview ||
       loadingSmsPreview ||
+      loadingSlackPreview ||
       loadingPushNotificationPreview ? (
         <Spinner
           loading={
             loadingEmailPreview ||
             loadingSmsPreview ||
+            loadingSlackPreview ||
             loadingPushNotificationPreview
           }
         />
       ) : (
         shouldShowPreview && (
           <Row className="pt-7 text-right">
-            {eventDetails.event_type !== COMMUNICATION_TYPE.Email ? (
+            {eventDetails.event_type === COMMUNICATION_TYPE.Slack ? (
+              !slackError && (
+                <Col span={24}>
+                  <pre className={getPreviewClassName()}>{preview}</pre>
+                </Col>
+              )
+            ) : eventDetails.event_type !== COMMUNICATION_TYPE.Email ? (
               !pushNotificationError &&
               !smsError && (
                 <Col span={24}>

@@ -43,6 +43,8 @@ const ProvidersTable = ({
             return <Tag color="blue">{value.toUpperCase()}</Tag>;
           case 'push':
             return <Tag color="magenta">{value.toUpperCase()}</Tag>;
+          case 'slack':
+            return <Tag color="purple">{value.toUpperCase()}</Tag>;
           case 'sms':
             return <Tag color="cyan">{value.toUpperCase()}</Tag>;
           case 'whatsapp':

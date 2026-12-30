@@ -11,6 +11,7 @@ import { RootState } from 'src/store';
 import { fetchCurrentEmailEvent } from 'src/store/actions/emailEvents';
 import { Spinner } from '../../components/Spinner';
 import { fetchCurrentSmsEvent } from 'src/store/actions/smsEvents';
+import { fetchCurrentSlackEvent } from 'src/store/actions/slackEvents';
 import { fetchCurrentPushEvent } from 'src/store/actions/pushNotificationEvents';
 import { fetchCurrentWhatsappEvent } from 'src/store/actions/whatsappEvents';
 
@@ -48,6 +49,8 @@ const Communication: React.FC = () => {
         dispatch(fetchCurrentPushEvent(parseInt(id)));
       } else if (location.pathname.startsWith('/template/whatsapp/') && id) {
         dispatch(fetchCurrentWhatsappEvent(parseInt(id)));
+      } else if (location.pathname.startsWith('/template/slack/') && id) {
+        dispatch(fetchCurrentSlackEvent(parseInt(id)));
       }
     }
   }, [location.pathname]);
@@ -67,7 +70,10 @@ const Communication: React.FC = () => {
         data: record?.data,
       };
 
-      if (record.event_type === COMMUNICATION_TYPE.SMS) {
+      if (
+        record.event_type === COMMUNICATION_TYPE.SMS ||
+        record.event_type === COMMUNICATION_TYPE.Slack
+      ) {
         return setEventDetails({
           ...eventProperties,
           event_text: record?.content,

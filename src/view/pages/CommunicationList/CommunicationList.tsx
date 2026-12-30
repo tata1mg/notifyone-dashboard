@@ -8,6 +8,8 @@ import { Spinner } from '../../components/Spinner/index';
 import { Table } from '../../components/Table/index';
 
 import { fetchSmsEvents } from 'src/store/actions/smsEvents';
+import { fetchSlackEvents } from 'src/store/actions/slackEvents';
+import { getSlackEvents } from 'src/store/selectors/slackEvents';
 import { fetchallEmailEvents } from 'src/store/actions/emailEvents';
 import { fetchWhatsAppEvents } from 'src/store/actions/whatsappEvents';
 import { fetchPushNotificationEvents } from 'src/store/actions/pushNotificationEvents';
@@ -155,6 +157,10 @@ const CommunicationList: React.FC = () => {
   const smsTotalCount = useSelector(
     (state: RootState) => state.smsEvents.total_count
   );
+  const slackEvents = useSelector((state: RootState) => getSlackEvents(state));
+  const slackTotalCount = useSelector(
+    (state: RootState) => state.slackEvents.total_count
+  );
   const whatsAppEvents = useSelector((state: RootState) =>
     getWhatsAppEvents(state)
   );
@@ -182,6 +188,11 @@ const CommunicationList: React.FC = () => {
       isLoading.loadingWhatsAppEvents
     ) {
       return setShouldShowSpinner(true);
+    } else if (
+      type == COMMUNICATION_TYPE.Slack &&
+      isLoading.loadingSlackEvents
+    ) {
+      return setShouldShowSpinner(true);
     }
 
     setShouldShowSpinner(false);
@@ -191,7 +202,9 @@ const CommunicationList: React.FC = () => {
     const path = location.pathname;
     const lastItem = path.substring(path.lastIndexOf('/') + 1);
     let myType = '';
-    if (['sms', 'email', 'transaction', 'whatsapp'].includes(lastItem)) {
+    if (
+      ['sms', 'email', 'transaction', 'whatsapp', 'slack'].includes(lastItem)
+    ) {
       switch (lastItem) {
         case 'sms':
           myType = COMMUNICATION_TYPE.SMS;
@@ -204,6 +217,9 @@ const CommunicationList: React.FC = () => {
           break;
         case 'whatsapp':
           myType = COMMUNICATION_TYPE.Whatsapp;
+          break;
+        case 'slack':
+          myType = COMMUNICATION_TYPE.Slack;
           break;
       }
       setType(myType);
@@ -232,6 +248,10 @@ const CommunicationList: React.FC = () => {
       navigate('/templates/whatsapp');
       dispatch(fetchWhatsAppEvents(PageSize, 0));
     }
+    if (type == COMMUNICATION_TYPE.Slack) {
+      navigate('/templates/slack');
+      dispatch(fetchSlackEvents(PageSize, 0));
+    }
   }, [type]);
 
   useEffect(() => {
@@ -252,6 +272,10 @@ const CommunicationList: React.FC = () => {
 
       if (type === COMMUNICATION_TYPE.Whatsapp) {
         dispatch(fetchWhatsAppEvents(PageSize, currentPage * currentPageSize));
+      }
+
+      if (type === COMMUNICATION_TYPE.Slack) {
+        dispatch(fetchSlackEvents(PageSize, currentPage * currentPageSize));
       }
     }
   }, [currentPage, currentPageSize]);
@@ -274,6 +298,10 @@ const CommunicationList: React.FC = () => {
     if (type == COMMUNICATION_TYPE.Whatsapp) {
       return whatsAppEvents;
     }
+
+    if (type == COMMUNICATION_TYPE.Slack) {
+      return slackEvents;
+    }
   };
 
   const columns = () => {
@@ -294,6 +322,9 @@ const CommunicationList: React.FC = () => {
         switch (record.event_type) {
           case COMMUNICATION_TYPE.SMS:
             type = 'sms';
+            break;
+          case COMMUNICATION_TYPE.Slack:
+            type = 'slack';
             break;
           case COMMUNICATION_TYPE.Whatsapp:
             type = 'whatsapp';
@@ -325,7 +356,10 @@ const CommunicationList: React.FC = () => {
       columnType = columnsForEmail;
     } else if (type == COMMUNICATION_TYPE.Transactional_Push_notification) {
       columnType = columnsForPushNotificationOnly;
-    } else if (type == COMMUNICATION_TYPE.SMS) {
+    } else if (
+      type == COMMUNICATION_TYPE.SMS ||
+      type == COMMUNICATION_TYPE.Slack
+    ) {
       columnType = columnsForSmsOnly;
     } else {
       columnType = columnsForWhatsappOnly;
@@ -344,6 +378,8 @@ const CommunicationList: React.FC = () => {
         return pushTotalCount;
       case COMMUNICATION_TYPE.Whatsapp:
         return whatsappTotalCount;
+      case COMMUNICATION_TYPE.Slack:
+        return slackTotalCount;
       default:
         break;
     }
@@ -358,6 +394,12 @@ const CommunicationList: React.FC = () => {
           </Col>
           <Col className="selecter-wrapper">
             <Select className="w-full" value={type} onChange={onTypeChange}>
+              <Option
+                key={COMMUNICATION_TYPE.Slack}
+                value={COMMUNICATION_TYPE.Slack}
+              >
+                {COMMUNICATION_TYPE.Slack}
+              </Option>
               <Option
                 key={COMMUNICATION_TYPE.SMS}
                 value={COMMUNICATION_TYPE.SMS}

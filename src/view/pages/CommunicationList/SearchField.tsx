@@ -9,6 +9,7 @@ import Fuse from 'fuse.js';
 import { fetchEmailEventDetails } from 'src/store/actions/emailEvents';
 import { Button } from '../../components/Button';
 import { fetchSmsEventDetails } from 'src/store/actions/smsEvents';
+import { fetchSlackEventDetails } from 'src/store/actions/slackEvents';
 import { fetchWhatsappEventDetails } from 'src/store/actions/whatsappEvents';
 import { fetchPushNotificationEventDetails } from 'src/store/actions/pushNotificationEvents';
 import { addToCurrentEvent } from 'src/store/actions/currentEvents';
@@ -22,6 +23,9 @@ const SearchField = ({ type }: { type: string }) => {
   const sms_id_templates = useSelector(
     (state: RootState) => state.smsEvents.sms_id_templates
   );
+  const slack_id_templates = useSelector(
+    (state: RootState) => state.slackEvents.slack_id_templates
+  );
   const whatsapp_id_templates = useSelector(
     (state: RootState) => state.whatsAppEvents.whatsapp_id_templates
   );
@@ -31,6 +35,12 @@ const SearchField = ({ type }: { type: string }) => {
 
   useEffect(() => {
     switch (type) {
+      case 'slack':
+        setEventType('slack');
+        if (slack_id_templates.length < 1) {
+          dispatch(fetchSlackEventDetails());
+        }
+        break;
       case 'email':
         setEventType('email');
         if (email_id_templates && email_id_templates.length < 1) {
@@ -85,6 +95,9 @@ const SearchField = ({ type }: { type: string }) => {
             break;
           case 'sms':
             templates = sms_id_templates;
+            break;
+          case 'slack':
+            templates = slack_id_templates;
             break;
           case 'whatsapp':
             templates = whatsapp_id_templates;

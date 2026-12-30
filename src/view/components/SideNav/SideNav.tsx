@@ -7,6 +7,7 @@ import {
   MessageOutlined,
   FileTextOutlined,
   WhatsAppOutlined,
+  NumberOutlined,
   NotificationOutlined,
   AlignRightOutlined,
   MailOutlined,
@@ -77,6 +78,11 @@ const menuItems = [
           'whatsapp',
           <Link to="/templates/whatsapp">Whatsapp</Link>,
           <WhatsAppOutlined />
+        ),
+        getItem(
+          'slack',
+          <Link to="/templates/slack">Slack</Link>,
+          <NumberOutlined />
         ),
         getItem(
           'transaction',
@@ -154,6 +160,10 @@ const SideNav = ({ collapsed, setCollapsed }: SideNavProps) => {
         highlightedMenu = ['templates', 'whatsapp'];
         break;
 
+      case '/templates/slack':
+        highlightedMenu = ['templates', 'slack'];
+        break;
+
       case '/templates/transaction':
         highlightedMenu = ['templates', 'transaction'];
         break;
@@ -205,6 +215,7 @@ const SideNav = ({ collapsed, setCollapsed }: SideNavProps) => {
       case '/templates/email':
       case '/templates/sms':
       case '/templates/whatsapp':
+      case '/templates/slack':
       case '/templates/transaction':
         expandedMenu = ['events', 'templates'];
         break;

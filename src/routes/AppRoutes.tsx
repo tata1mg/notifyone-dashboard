@@ -53,6 +53,7 @@ const AppRoutes: React.FC<AppRouteProps> = () => {
           <Route path="templates" element={<CommunicationList />}>
             <Route path="sms" element={<CommunicationList />} />
             <Route path="whatsapp" element={<CommunicationList />} />
+            <Route path="slack" element={<CommunicationList />} />
             <Route path="transaction" element={<CommunicationList />} />
             <Route path="email" element={<CommunicationList />} />
           </Route>
@@ -64,6 +65,7 @@ const AppRoutes: React.FC<AppRouteProps> = () => {
           <Route path="template/transaction/:id" element={<Communication />} />
           <Route path="template/email/:id" element={<Communication />} />
           <Route path="template/whatsapp/:id" element={<Communication />} />
+          <Route path="template/slack/:id" element={<Communication />} />
           <Route path="new/event" element={<NewEventCreation />} />
 
           <Route path="apps" element={<AppsListPage />} />

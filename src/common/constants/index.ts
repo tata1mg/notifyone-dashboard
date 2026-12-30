@@ -1,6 +1,7 @@
 export const COMMUNICATION_TYPE = {
   All: 'All',
   SMS: 'SMS',
+  Slack: 'Slack',
   Whatsapp: 'Whatsapp',
   Transactional_Push_notification: 'Transactional Push Notification',
   Email: 'Email',

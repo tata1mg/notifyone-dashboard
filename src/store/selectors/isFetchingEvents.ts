@@ -10,7 +10,10 @@ export const isFetchingEvents = (state: RootState) => {
   const loadingNotificationEvents = state.pushNotificationEvents.loading;
   const loadingWhatsAppEvents = state.whatsAppEvents.loading;
 
+  const loadingSlackEvents = state.slackEvents.loading;
+
   return {
+    loadingSlackEvents,
     loadingSmsEvents,
     loadingEmailEvents,
     loadingNotificationEvents,
